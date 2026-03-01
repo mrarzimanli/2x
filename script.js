@@ -246,3 +246,104 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     });
   });
 })();
+
+/* ---- VIDEO DEMO play button ---- */
+(function () {
+  const player  = document.getElementById('videoPlayer');
+  const playBtn = document.getElementById('videoPlayBtn');
+  const iframe  = document.getElementById('videoIframe');
+  if (!player || !playBtn || !iframe) return;
+
+  playBtn.addEventListener('click', () => {
+    // Lazy-load: getAttribute avoids browser resolving empty src to page URL
+    if (!iframe.getAttribute('src')) {
+      iframe.setAttribute('src', iframe.dataset.src);
+    }
+    player.classList.add('playing');
+  });
+})();
+
+/* ---- COMING SOON POPUP (Daxil ol / Qeydiyyat) ---- */
+(function () {
+  // Create popup markup
+  const popup = document.createElement('div');
+  popup.className = 'cs-overlay';
+  popup.innerHTML = `
+    <div class="cs-modal">
+      <button class="cs-close" aria-label="Bağla">&times;</button>
+      <div class="cs-icon">🚀</div>
+      <h3 class="cs-title">Tezliklə!</h3>
+      <p class="cs-desc">Bu xüsusiyyət hazırlanır. Tezliklə istifadəyə veriləcək — xəbərdar olmaq üçün bizimlə qalın.</p>
+      <button class="cs-ok">Anladım</button>
+    </div>
+  `;
+  document.body.appendChild(popup);
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .cs-overlay {
+      position: fixed; inset: 0; z-index: 3000;
+      background: rgba(15,23,42,.6);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .cs-overlay.open { opacity: 1; pointer-events: all; }
+    .cs-modal {
+      background: #ffffff;
+      border-radius: 1.5rem;
+      padding: 2.5rem 2rem 2rem;
+      max-width: 360px; width: 90%;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(15,23,42,.18);
+      position: relative;
+      transform: translateY(16px) scale(.97);
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .cs-overlay.open .cs-modal { transform: translateY(0) scale(1); }
+    .cs-close {
+      position: absolute; top: 1rem; right: 1rem;
+      background: #f1f5f9; border: none;
+      width: 32px; height: 32px; border-radius: 50%;
+      font-size: 1.1rem; cursor: pointer; color: #64748b;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+    .cs-close:hover { background: #e2e8f0; }
+    .cs-icon { font-size: 2.8rem; margin-bottom: .75rem; }
+    .cs-title {
+      font-size: 1.4rem; font-weight: 800;
+      color: #0f172a; margin-bottom: .6rem;
+      letter-spacing: -.02em;
+    }
+    .cs-desc {
+      font-size: .9rem; color: #64748b;
+      line-height: 1.65; margin-bottom: 1.75rem;
+    }
+    .cs-ok {
+      width: 100%; padding: .75rem;
+      background: #2563eb; color: #fff;
+      border: none; border-radius: .75rem;
+      font-size: .95rem; font-weight: 700;
+      cursor: pointer; transition: background .2s;
+    }
+    .cs-ok:hover { background: #1d4ed8; }
+  `;
+  document.head.appendChild(style);
+
+  const open  = (e) => { e.preventDefault(); popup.classList.add('open'); };
+  const close = ()  => popup.classList.remove('open');
+
+  // Attach to nav buttons
+  document.querySelectorAll('.nav-login, .nav-register').forEach(el => {
+    el.addEventListener('click', open);
+  });
+
+  popup.querySelector('.cs-close').addEventListener('click', close);
+  popup.querySelector('.cs-ok').addEventListener('click', close);
+  popup.addEventListener('click', e => { if (e.target === popup) close(); });
+
+  // Close on Escape
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
